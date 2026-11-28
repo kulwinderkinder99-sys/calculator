@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Canadian Mortgage Calculator — Kulwinder Singh</title>
+<meta name="description" content="Canadian mortgage payment calculator with CMHC insurance and accelerated bi-weekly payoff — Kulwinder Singh, Royal LePage Signature Realty, Brampton & GTA.">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:#FBF8F3; font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; color:#414141; min-height:100vh; padding:20px 14px 40px; }
+  .wrap { max-width:640px; margin:0 auto; }
+  .banner { width:100%; display:block; border-radius:12px; box-shadow:0 8px 24px rgba(65,65,65,.15); }
+  header { text-align:center; margin:18px 0 6px; }
+  header h1 { font-size:24px; font-weight:700; }
+  header p { font-size:14px; color:#6b6b6b; margin-top:4px; line-height:1.45; }
+  header a { color:#385860; font-weight:600; text-decoration:none; }
+  .card { background:#fff; border:1px solid #e7e0d2; border-radius:14px; padding:20px; margin-top:18px; box-shadow:0 6px 18px rgba(65,65,65,.06); }
+  .card h2 { font-size:17px; margin-bottom:14px; color:#385860; }
+  .field { margin-bottom:16px; }
+  .field label { display:block; font-size:13px; font-weight:600; margin-bottom:6px; }
+  .field input[type="number"], .field select, .leadform input[type="text"], .leadform input[type="email"], .leadform input[type="tel"] {
+    width:100%; padding:12px; font-size:16px; border:1.5px solid #cfc8b8; border-radius:10px; background:#fff; color:#414141; }
+  .field input:focus, .field select:focus, .leadform input:focus { outline:2px solid #385860; border-color:#385860; }
+  .chips { display:flex; gap:8px; margin-top:8px; flex-wrap:wrap; }
+  .chip { padding:7px 14px; border-radius:999px; border:1.5px solid #385860; background:#fff; color:#385860; font-size:14px; font-weight:600; cursor:pointer; }
+  .chip.active { background:#385860; color:#FBF8F3; }
+  .freq { display:flex; gap:8px; }
+  .freq .chip { flex:1; text-align:center; padding:10px 8px; }
+  .warn { display:none; background:#fdf3e3; border:1px solid #e5c07b; color:#7a5a12; border-radius:10px; padding:10px 12px; font-size:13.5px; margin-top:4px; line-height:1.45; }
+  .result { text-align:center; padding:8px 0 2px; }
+  .result .amount { font-size:40px; font-weight:800; color:#385860; letter-spacing:-.01em; }
+  .result .per { font-size:15px; color:#6b6b6b; margin-top:2px; }
+  .result .sub { font-size:13.5px; color:#6b6b6b; margin-top:10px; line-height:1.55; }
+  .locked { position:relative; }
+  .locked .blurred { filter:blur(6px); user-select:none; pointer-events:none; opacity:.55; }
+  .breakdown-row { display:flex; justify-content:space-between; padding:9px 0; border-bottom:1px solid #efe9db; font-size:15px; }
+  .breakdown-row:last-child { border-bottom:none; }
+  .breakdown-row b { color:#385860; }
+  .leadform .field { margin-bottom:12px; }
+  .consent { display:flex; gap:10px; align-items:flex-start; font-size:13.5px; line-height:1.5; margin:12px 0; }
+  .consent input { margin-top:3px; width:18px; height:18px; flex:none; accent-color:#385860; }
+  .btn { display:block; width:100%; padding:14px; border:none; border-radius:999px; background:#385860; color:#FBF8F3; font-size:16px; font-weight:700; cursor:pointer; }
+  .btn:active { transform:scale(.98); }
+  .btn.secondary { background:#fff; color:#385860; border:1.5px solid #385860; margin-top:10px; }
+  .note { font-size:12.5px; color:#8a8a8a; text-align:center; margin-top:12px; line-height:1.5; }
+  .unlocked-msg { display:none; background:#eef5f0; border:1px solid #b9d4c0; color:#2e5b3c; border-radius:10px; padding:12px; font-size:14px; line-height:1.5; margin-bottom:14px; }
+  footer { text-align:center; font-size:12.5px; color:#8a8a8a; margin-top:22px; line-height:1.6; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <img class="banner" src="banner.jpg" alt="Kulwinder Singh — Royal LePage Signature Realty">
+  <header>
+    <h1>Canadian Mortgage Calculator</h1>
+    <p>Kulwinder Singh — Sales Representative, Royal LePage Signature Realty<br>
+    Questions? Call or WhatsApp <a href="tel:+16477199984">647-719-9984</a></p>
+  </header>
+
+  <div class="card">
+    <h2>Your numbers</h2>
+
+    <div class="field">
+      <label for="price">Home price ($)</label>
+      <input type="number" id="price" value="750000" min="0" step="1000" inputmode="numeric">
+    </div>
+
+    <div class="field">
+      <label for="down">Down payment ($)</label>
+      <input type="number" id="down" value="75000" min="0" step="1000" inputmode="numeric">
+      <div class="chips" id="chips">
+        <button type="button" class="chip" data-pct="5">5%</button>
+        <button type="button" class="chip active" data-pct="10">10%</button>
+        <button type="button" class="chip" data-pct="15">15%</button>
+        <button type="button" class="chip" data-pct="20">20%</button>
+      </div>
+      <div class="warn" id="minwarn"></div>
+    </div>
+
+    <div class="field">
+      <label for="rate">Interest rate (% per year)</label>
+      <input type="number" id="rate" value="4.89" min="0" step="0.01" inputmode="decimal">
+    </div>
+
+    <div class="field">
+      <label for="amort">Amortization</label>
+      <select id="amort">
+        <option value="20">20 years</option>
+        <option value="25" selected>25 years</option>
+        <option value="30">30 years</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Payment frequency</label>
+      <div class="freq" id="freq">
+        <button type="button" class="chip active" data-freq="monthly">Monthly</button>
+        <button type="button" class="chip" data-freq="accel">Accelerated bi-weekly</button>
+      </div>
+    </div>
+
+    <div class="result">
+      <div class="amount" id="payAmount">$0</div>
+      <div class="per" id="payPer">per month</div>
+      <div class="sub" id="paySub"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Full breakdown</h2>
+    <div class="unlocked-msg" id="unlockedMsg">Your full breakdown is unlocked below. Your email app should open with your details — just press send so Kulwinder can follow up. If it didn't open, use the copy button below.</div>
+    <div class="locked" id="lockWrap">
+      <div id="breakdown">
+        <div class="breakdown-row"><span>Mortgage amount (before insurance)</span><b id="bMortgage">—</b></div>
+        <div class="breakdown-row"><span>CMHC insurance premium</span><b id="bCmhc">—</b></div>
+        <div class="breakdown-row"><span>Total mortgage (with insurance)</span><b id="bTotal">—</b></div>
+        <div class="breakdown-row"><span>Total interest over the amortization</span><b id="bInterest">—</b></div>
+        <div class="breakdown-row"><span>Total cost (principal + interest)</span><b id="bCost">—</b></div>
+        <div class="breakdown-row"><span>Time to pay off</span><b id="bPayoff">—</b></div>
+        <div class="breakdown-row"><span>Interest saved vs. monthly</span><b id="bSaved">—</b></div>
+      </div>
+    </div>
+
+    <form class="leadform" id="leadForm">
+      <div class="field">
+        <label for="leadName">Your name *</label>
+        <input type="text" id="leadName" required autocomplete="name">
+      </div>
+      <div class="field">
+        <label for="leadEmail">Email *</label>
+        <input type="email" id="leadEmail" required autocomplete="email">
+      </div>
+      <div class="field">
+        <label for="leadPhone">Phone (optional)</label>
+        <input type="tel" id="leadPhone" autocomplete="tel">
+      </div>
+      <label class="consent">
+        <input type="checkbox" id="leadConsent" required>
+        <span>I agree to be contacted by Kulwinder Singh, Royal LePage Signature Realty, about this calculation and related real estate services. *</span>
+      </label>
+      <button type="submit" class="btn">Unlock my full breakdown</button>
+      <p class="note">Your details go to Kulwinder Singh, Royal LePage Signature Realty.</p>
+    </form>
+    <button type="button" class="btn secondary" id="copyBtn" style="display:none">Copy my details</button>
+  </div>
+
+  <footer>
+    For illustration only — not a mortgage approval or quote. Rates and terms vary by lender.<br>
+    Kulwinder Singh · Royal LePage Signature Realty · 647-719-9984
+  </footer>
+</div>
+
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var freq = 'monthly';
+  var unlocked = false;
+  var lastCalc = null;
+
+  function money(n){
+    return '$' + n.toLocaleString('en-CA', {minimumFractionDigits:2, maximumFractionDigits:2});
+  }
+  function money0(n){
+    return '$' + Math.round(n).toLocaleString('en-CA');
+  }
+
+  // Canadian semi-annual compounding -> periodic rate
+  function periodicRate(annual, perYear){
+    return Math.pow(1 + annual/2, 2/perYear) - 1;
+  }
+  function paymentFor(principal, annual, perYear, nPayments){
+    var i = periodicRate(annual, perYear);
+    if (i <= 0) return principal / nPayments;
+    return principal * i / (1 - Math.pow(1+i, -nPayments));
+  }
+  function payoff(principal, annual, perYear, pmt){
+    var i = periodicRate(annual, perYear);
+    if (i <= 0) return { n: principal/pmt, interest: 0 };
+    var n = -Math.log(1 - principal*i/pmt) / Math.log(1+i);
+    return { n: n, interest: pmt*n - principal };
+  }
+  function minDown(price){
+    if (price >= 1500000) return price * 0.20;
+    if (price <= 500000) return price * 0.05;
+    return 500000*0.05 + (price-500000)*0.10;
+  }
+  function cmhcRate(ltv){
+    if (ltv <= 0.80) return 0;
+    if (ltv <= 0.85) return 0.0280;
+    if (ltv <= 0.90) return 0.0310;
+    return 0.0400;
+  }
+  function fmtTime(years){
+    var y = Math.floor(years), m = Math.round((years - y) * 12);
+    if (m === 12) { y += 1; m = 0; }
+    return y + ' years' + (m ? ', ' + m + ' months' : '');
+  }
+
+  function calc(){
+    var price = parseFloat($('price').value) || 0;
+    var down  = parseFloat($('down').value) || 0;
+    var rate  = (parseFloat($('rate').value) || 0) / 100;
+    var years = parseInt($('amort').value, 10);
+
+    if (down > price) down = price;
+    var mortgage = Math.max(price - down, 0);
+    var ltv = price > 0 ? mortgage / price : 0;
+    var premium = mortgage * cmhcRate(ltv);
+    var principal = mortgage + premium;
+
+    var nMonthly = years * 12;
+    var monthlyPmt = principal > 0 ? paymentFor(principal, rate, 12, nMonthly) : 0;
+    var monthlyInterest = monthlyPmt * nMonthly - principal;
+
+    var shownPmt, perLabel, subLines = [];
+    var interest, payoffText, saved = 0;
+
+    if (freq === 'accel') {
+      shownPmt = monthlyPmt / 2;
+      perLabel = 'every 2 weeks (accelerated bi-weekly)';
+      var po = principal > 0 ? payoff(principal, rate, 26, shownPmt) : { n:0, interest:0 };
+      interest = po.interest;
+      payoffText = fmtTime(po.n / 26) + ' (vs. ' + years + ' years monthly)';
+      saved = monthlyInterest - interest;
+      subLines.push('That is ' + money(shownPmt * 26 / 12) + ' per month on average.');
+    } else {
+      shownPmt = monthlyPmt;
+      perLabel = 'per month';
+      interest = monthlyInterest;
+      payoffText = years + ' years';
+    }
+
+    $('payAmount').textContent = money(shownPmt);
+    $('payPer').textContent = perLabel;
+    subLines.push('Mortgage: ' + money0(principal) + (premium > 0 ? ' (includes ' + money0(premium) + ' CMHC insurance)' : '') + ' at ' + (rate*100).toFixed(2) + '% over ' + years + ' years.');
+    $('paySub').innerHTML = subLines.join('<br>');
+
+    // Minimum down payment warning
+    var md = minDown(price);
+    var warn = $('minwarn');
+    if (price > 0 && down < md - 0.01) {
+      warn.style.display = 'block';
+      warn.textContent = 'Heads up: the minimum down payment for a ' + money0(price) + ' home is ' + money0(md) + ' (' + (price >= 1500000 ? '20%' : '5% on the first $500,000 + 10% on the rest') + '). The numbers below use your down payment as entered.';
+    } else {
+      warn.style.display = 'none';
+    }
+
+    // Breakdown (values always computed; visually locked until unlock)
+    $('bMortgage').textContent = money(mortgage);
+    $('bCmhc').textContent = premium > 0 ? money(premium) + ' (' + (cmhcRate(ltv)*100).toFixed(2) + '% of the mortgage)' : 'None — 20%+ down';
+    $('bTotal').textContent = money(principal);
+    $('bInterest').textContent = money(interest);
+    $('bCost').textContent = money(principal + interest);
+    $('bPayoff').textContent = payoffText;
+    $('bSaved').textContent = freq === 'accel' ? money(saved) : 'Switch to accelerated bi-weekly to see';
+
+    lastCalc = {
+      price: price, down: down, ratePct: rate*100, years: years, freq: freq,
+      mortgage: mortgage, premium: premium, principal: principal,
+      payment: shownPmt, perLabel: perLabel, interest: interest, payoffText: payoffText
+    };
+  }
+
+  function setLocked(){
+    $('breakdown').classList.toggle('blurred', !unlocked);
+  }
+
+  // Inputs
+  ['price','down','rate','amort'].forEach(function(id){
+    $(id).addEventListener('input', function(){
+      if (id === 'price') syncDownFromChip();
+      if (id === 'down') clearChips();
+      calc();
+    });
+    $(id).addEventListener('change', calc);
+  });
+
+  var activePct = 10;
+  function syncDownFromChip(){
+    if (activePct === null) return;
+    var price = parseFloat($('price').value) || 0;
+    $('down').value = Math.round(price * activePct / 100);
+  }
+  function clearChips(){
+    activePct = null;
+    document.querySelectorAll('#chips .chip').forEach(function(c){ c.classList.remove('active'); });
+  }
+  document.querySelectorAll('#chips .chip').forEach(function(chip){
+    chip.addEventListener('click', function(){
+      document.querySelectorAll('#chips .chip').forEach(function(c){ c.classList.remove('active'); });
+      chip.classList.add('active');
+      activePct = parseFloat(chip.getAttribute('data-pct'));
+      syncDownFromChip();
+      calc();
+    });
+  });
+  document.querySelectorAll('#freq .chip').forEach(function(chip){
+    chip.addEventListener('click', function(){
+      document.querySelectorAll('#freq .chip').forEach(function(c){ c.classList.remove('active'); });
+      chip.classList.add('active');
+      freq = chip.getAttribute('data-freq');
+      calc();
+    });
+  });
+
+  function leadText(){
+    var c = lastCalc;
+    var lines = [
+      'Mortgage Calculator Lead',
+      'Name: ' + $('leadName').value,
+      'Email: ' + $('leadEmail').value,
+      'Phone: ' + ($('leadPhone').value || 'not provided'),
+      '',
+      'Calculation:',
+      'Home price: ' + money(c.price),
+      'Down payment: ' + money(c.down),
+      'Interest rate: ' + c.ratePct.toFixed(2) + '%',
+      'Amortization: ' + c.years + ' years',
+      'Frequency: ' + (c.freq === 'accel' ? 'Accelerated bi-weekly' : 'Monthly'),
+      'Mortgage (before insurance): ' + money(c.mortgage),
+      'CMHC premium: ' + money(c.premium),
+      'Total mortgage: ' + money(c.principal),
+      'Payment: ' + money(c.payment) + ' ' + c.perLabel,
+      'Total interest: ' + money(c.interest),
+      'Time to pay off: ' + c.payoffText
+    ];
+    return lines.join('\n');
+  }
+
+  $('leadForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    if (!$('leadName').value.trim() || !$('leadEmail').value.trim() || !$('leadConsent').checked) return;
+    unlocked = true;
+    setLocked();
+    $('leadForm').style.display = 'none';
+    $('unlockedMsg').style.display = 'block';
+    $('copyBtn').style.display = 'block';
+    var subject = 'Mortgage Calculator Lead — ' + $('leadName').value.trim();
+    var href = 'mailto:museme@muse.ai?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(leadText());
+    window.location.href = href;
+  });
+
+  $('copyBtn').addEventListener('click', function(){
+    var text = leadText();
+    function done(){ $('copyBtn').textContent = 'Copied — paste it into an email to museme@muse.ai'; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+    } else { fallback(); }
+    function fallback(){
+      var ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch(err){}
+      document.body.removeChild(ta);
+    }
+  });
+
+  setLocked();
+  calc();
+})();
+</script>
+</body>
+</html>
