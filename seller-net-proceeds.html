@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seller Net Proceeds Calculator — Kulwinder Singh</title>
+<meta name="description" content="Estimate what you keep from your home sale after commission, HST, legal fees, mortgage penalty and your mortgage balance — Kulwinder Singh, Royal LePage Signature Realty, Brampton & GTA.">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:#FBF8F3; font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; color:#414141; min-height:100vh; padding:20px 14px 40px; }
+  .wrap { max-width:640px; margin:0 auto; }
+  .banner { width:100%; display:block; border-radius:12px; box-shadow:0 8px 24px rgba(65,65,65,.15); }
+  header { text-align:center; margin:18px 0 6px; }
+  header h1 { font-size:24px; font-weight:700; }
+  header p { font-size:14px; color:#6b6b6b; margin-top:4px; line-height:1.45; }
+  header a { color:#385860; font-weight:600; text-decoration:none; }
+  .card { background:#fff; border:1px solid #e7e0d2; border-radius:14px; padding:20px; margin-top:18px; box-shadow:0 6px 18px rgba(65,65,65,.06); }
+  .card h2 { font-size:17px; margin-bottom:14px; color:#385860; }
+  .field { margin-bottom:16px; }
+  .field label { display:block; font-size:13px; font-weight:600; margin-bottom:6px; }
+  .field .hint { font-size:12.5px; color:#8a8a8a; font-weight:400; margin-top:4px; line-height:1.45; }
+  .field input[type="number"] {
+    width:100%; padding:12px; font-size:16px; border:1.5px solid #cfc8b8; border-radius:10px; background:#fff; color:#414141; }
+  .field input:focus { outline:2px solid #385860; border-color:#385860; }
+  .result { text-align:center; padding:8px 0 2px; }
+  .result .amount { font-size:40px; font-weight:800; color:#385860; letter-spacing:-.01em; }
+  .result .per { font-size:15px; color:#6b6b6b; margin-top:2px; }
+  .result .sub { font-size:13.5px; color:#6b6b6b; margin-top:10px; line-height:1.55; }
+  .breakdown-row { display:flex; justify-content:space-between; padding:9px 0; border-bottom:1px solid #efe9db; font-size:15px; }
+  .breakdown-row:last-child { border-bottom:none; }
+  .breakdown-row b { color:#385860; }
+  .breakdown-row.total { font-weight:700; }
+  .btn { display:block; width:100%; padding:14px; border:none; border-radius:999px; background:#385860; color:#FBF8F3; font-size:16px; font-weight:700; cursor:pointer; text-align:center; text-decoration:none; }
+  .btn:active { transform:scale(.98); }
+  .note { font-size:12.5px; color:#8a8a8a; text-align:center; margin-top:12px; line-height:1.5; }
+  footer { text-align:center; font-size:12.5px; color:#8a8a8a; margin-top:22px; line-height:1.6; }
+  footer a { color:#385860; text-decoration:none; font-weight:600; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <img class="banner" src="banner.jpg" alt="Kulwinder Singh — Royal LePage Signature Realty">
+  <header>
+    <h1>Seller Net Proceeds Calculator</h1>
+    <p>Kulwinder Singh — Sales Representative, Royal LePage Signature Realty<br>
+    Questions? Call or WhatsApp <a href="tel:+16477199984">647-719-9984</a></p>
+  </header>
+
+  <div class="card">
+    <h2>Your numbers</h2>
+
+    <div class="field">
+      <label for="price">Expected sale price ($)</label>
+      <input type="number" id="price" min="0" step="1000" inputmode="numeric" placeholder="e.g. 850000">
+    </div>
+
+    <div class="field">
+      <label for="mortgage">Mortgage balance to pay off ($)</label>
+      <input type="number" id="mortgage" min="0" step="1000" inputmode="numeric" placeholder="e.g. 500000">
+      <div class="hint">Your balance is paid from the sale proceeds on closing. Enter 0 if the home is mortgage-free.</div>
+    </div>
+
+    <div class="field">
+      <label for="rate">Total commission (%) — you enter it</label>
+      <input type="number" id="rate" min="0" step="0.1" inputmode="decimal" placeholder="e.g. 5">
+      <div class="hint">Commission is negotiable — there is no standard rate. Enter the total rate from your Listing Agreement (or the rate you are considering). HST (13%) is added on top, below.</div>
+    </div>
+
+    <div class="field">
+      <label for="legal">Legal fees &amp; disbursements ($)</label>
+      <input type="number" id="legal" min="0" step="50" inputmode="numeric" value="2250">
+    </div>
+
+    <div class="field">
+      <label for="penalty">Estimated mortgage penalty ($)</label>
+      <input type="number" id="penalty" min="0" step="100" inputmode="numeric" value="0">
+      <div class="hint">Breaking a mortgage early usually costs a prepayment penalty — for a fixed rate, typically the greater of three months' interest or the interest rate differential (IRD); for a variable rate, typically three months' interest. Ask your lender for your number.</div>
+    </div>
+
+    <div class="field">
+      <label for="other">Other selling expenses ($)</label>
+      <input type="number" id="other" min="0" step="50" inputmode="numeric" value="0">
+      <div class="hint">Moving, staging, a condo status certificate ($100, taxes included), and anything else you plan to spend.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Your estimate</h2>
+    <div class="result">
+      <div class="amount" id="netAmount">—</div>
+      <div class="per">estimated net proceeds after your mortgage balance</div>
+      <div class="sub" id="netSub">Enter your sale price, mortgage balance and commission rate to see your estimate.</div>
+    </div>
+    <div id="breakdown">
+      <div class="breakdown-row"><span>Sale price</span><b id="bPrice">—</b></div>
+      <div class="breakdown-row"><span>Commission</span><b id="bCommission">—</b></div>
+      <div class="breakdown-row"><span>HST on commission (13%)</span><b id="bHst">—</b></div>
+      <div class="breakdown-row"><span>Legal fees &amp; disbursements</span><b id="bLegal">—</b></div>
+      <div class="breakdown-row"><span>Mortgage penalty (est.)</span><b id="bPenalty">—</b></div>
+      <div class="breakdown-row"><span>Other selling expenses</span><b id="bOther">—</b></div>
+      <div class="breakdown-row total"><span>Total selling costs</span><b id="bTotal">—</b></div>
+      <div class="breakdown-row"><span>Less: mortgage balance</span><b id="bMortgage">—</b></div>
+      <div class="breakdown-row total"><span>Estimated net proceeds</span><b id="bNet">—</b></div>
+    </div>
+    <p class="note">Estimate only — not a quote and not financial or tax advice. Your actual commission is set in your signed Listing Agreement; legal fees, penalties and discharge fees vary by lender and lawyer. Confirm your figures with your lawyer, lender and accountant before you list.</p>
+    <a class="btn" style="margin-top:14px;" href="https://guides.ksrealestategroup.ca/home-evaluation.html?src=net-proceeds-calculator">Request Your Complimentary Home Evaluation</a>
+    <p class="note">An evaluation replaces estimates with an honest pricing opinion built on recent sales near your home.</p>
+  </div>
+
+  <footer>
+    Kulwinder Singh · REALTOR® · Royal LePage Signature Realty, Brokerage<br>
+    <a href="https://kulwindersingh.ca">kulwindersingh.ca</a> · <a href="https://calc.ksrealestategroup.ca">Mortgage Calculator</a>
+  </footer>
+</div>
+
+<script>
+  // Pure calculation — also exercised by the offline test harness.
+  function computeSellerNet(o) {
+    var price = Math.max(0, +o.price || 0);
+    var mortgage = Math.max(0, +o.mortgage || 0);
+    var ratePct = Math.max(0, +o.ratePct || 0);
+    var legal = Math.max(0, +o.legal || 0);
+    var penalty = Math.max(0, +o.penalty || 0);
+    var other = Math.max(0, +o.other || 0);
+    var commission = price * ratePct / 100;
+    var hst = commission * 0.13;
+    var totalCosts = commission + hst + legal + penalty + other;
+    var net = price - totalCosts - mortgage;
+    return { price: price, mortgage: mortgage, ratePct: ratePct,
+             commission: commission, hst: hst, legal: legal,
+             penalty: penalty, other: other, totalCosts: totalCosts, net: net };
+  }
+
+  function money(x) {
+    return (x < 0 ? "-$" : "$") + Math.abs(Math.round(x)).toLocaleString("en-CA");
+  }
+
+  function num(id) {
+    var v = parseFloat(document.getElementById(id).value);
+    return isNaN(v) ? 0 : v;
+  }
+
+  function update() {
+    var r = computeSellerNet({
+      price: num('price'), mortgage: num('mortgage'), ratePct: num('rate'),
+      legal: num('legal'), penalty: num('penalty'), other: num('other')
+    });
+    var ready = r.price > 0 && r.ratePct > 0;
+    document.getElementById('netAmount').textContent = ready ? money(r.net) : '—';
+    document.getElementById('netSub').textContent = ready
+      ? 'On a ' + money(r.price) + ' sale at ' + r.ratePct + '% commission, your selling costs come to about ' + money(r.totalCosts) + ' — before your ' + money(r.mortgage) + ' mortgage balance is paid off.'
+      : 'Enter your sale price, mortgage balance and commission rate to see your estimate.';
+    document.getElementById('bPrice').textContent = money(r.price);
+    document.getElementById('bCommission').textContent = money(r.commission);
+    document.getElementById('bHst').textContent = money(r.hst);
+    document.getElementById('bLegal').textContent = money(r.legal);
+    document.getElementById('bPenalty').textContent = money(r.penalty);
+    document.getElementById('bOther').textContent = money(r.other);
+    document.getElementById('bTotal').textContent = money(r.totalCosts);
+    document.getElementById('bMortgage').textContent = money(r.mortgage);
+    document.getElementById('bNet').textContent = money(r.net);
+  }
+
+  ['price','mortgage','rate','legal','penalty','other'].forEach(function (id) {
+    document.getElementById(id).addEventListener('input', update);
+  });
+  update();
+</script>
+</body>
+</html>
