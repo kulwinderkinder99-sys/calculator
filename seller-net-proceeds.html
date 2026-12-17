@@ -5,35 +5,35 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Seller Net Proceeds Calculator — Kulwinder Singh</title>
 <meta name="description" content="Estimate what you keep from your home sale after commission, HST, legal fees, mortgage penalty and your mortgage balance — Kulwinder Singh, Royal LePage Signature Realty, Brampton & GTA.">
-<style>
+<link rel="preconnect" href="https://fonts.googleapis.com"> <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin> <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"> <style>
   * { margin:0; padding:0; box-sizing:border-box; }
-  body { background:#FBF8F3; font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; color:#414141; min-height:100vh; padding:20px 14px 40px; }
+  body { background:#FBF8F3; font-family:'Manrope',-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; color:#252B2E; min-height:100vh; padding:20px 14px 40px; }
   .wrap { max-width:640px; margin:0 auto; }
-  .banner { width:100%; display:block; border-radius:12px; box-shadow:0 8px 24px rgba(65,65,65,.15); }
+  .banner { width:100%; display:block; border-radius:14px; box-shadow:0 8px 24px rgba(37,43,46,.15); }
   header { text-align:center; margin:18px 0 6px; }
   header h1 { font-size:24px; font-weight:700; }
-  header p { font-size:14px; color:#6b6b6b; margin-top:4px; line-height:1.45; }
+  header p { font-size:14px; color:#252B2E; margin-top:4px; line-height:1.45; }
   header a { color:#385860; font-weight:600; text-decoration:none; }
-  .card { background:#fff; border:1px solid #e7e0d2; border-radius:14px; padding:20px; margin-top:18px; box-shadow:0 6px 18px rgba(65,65,65,.06); }
+  .card { background:#FFFFFF; border:1px solid #E7DFD3; border-radius:14px; padding:20px; margin-top:18px; box-shadow:0 6px 18px rgba(65,65,65,.06); }
   .card h2 { font-size:17px; margin-bottom:14px; color:#385860; }
   .field { margin-bottom:16px; }
   .field label { display:block; font-size:13px; font-weight:600; margin-bottom:6px; }
-  .field .hint { font-size:12.5px; color:#8a8a8a; font-weight:400; margin-top:4px; line-height:1.45; }
+  .field .hint { font-size:12.5px; color:#252B2E; font-weight:400; margin-top:4px; line-height:1.45; }
   .field input[type="number"] {
-    width:100%; padding:12px; font-size:16px; border:1.5px solid #cfc8b8; border-radius:10px; background:#fff; color:#414141; }
+    width:100%; padding:12px; font-size:16px; border:1.5px solid #E7DFD3; border-radius:14px; background:#FFFFFF; color:#252B2E; }
   .field input:focus { outline:2px solid #385860; border-color:#385860; }
   .result { text-align:center; padding:8px 0 2px; }
   .result .amount { font-size:40px; font-weight:800; color:#385860; letter-spacing:-.01em; }
-  .result .per { font-size:15px; color:#6b6b6b; margin-top:2px; }
-  .result .sub { font-size:13.5px; color:#6b6b6b; margin-top:10px; line-height:1.55; }
-  .breakdown-row { display:flex; justify-content:space-between; padding:9px 0; border-bottom:1px solid #efe9db; font-size:15px; }
+  .result .per { font-size:15px; color:#252B2E; margin-top:2px; }
+  .result .sub { font-size:13.5px; color:#252B2E; margin-top:10px; line-height:1.55; }
+  .breakdown-row { display:flex; justify-content:space-between; padding:9px 0; border-bottom:1px solid #E7DFD3; font-size:15px; }
   .breakdown-row:last-child { border-bottom:none; }
   .breakdown-row b { color:#385860; }
   .breakdown-row.total { font-weight:700; }
-  .btn { display:block; width:100%; padding:14px; border:none; border-radius:999px; background:#385860; color:#FBF8F3; font-size:16px; font-weight:700; cursor:pointer; text-align:center; text-decoration:none; }
+  .btn { display:block; width:100%; padding:14px;min-height:44px; border:none; border-radius:14px; background:#385860; color:#FBF8F3; font-size:16px; font-weight:700; cursor:pointer; text-align:center; text-decoration:none; }
   .btn:active { transform:scale(.98); }
-  .note { font-size:12.5px; color:#8a8a8a; text-align:center; margin-top:12px; line-height:1.5; }
-  footer { text-align:center; font-size:12.5px; color:#8a8a8a; margin-top:22px; line-height:1.6; }
+  .note { font-size:12.5px; color:#252B2E; text-align:center; margin-top:12px; line-height:1.5; }
+  footer { text-align:center; font-size:12.5px; color:#252B2E; margin-top:22px; line-height:1.6; }
   footer a { color:#385860; text-decoration:none; font-weight:600; }
 </style>
 </head>
